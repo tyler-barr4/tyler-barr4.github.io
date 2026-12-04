@@ -171,7 +171,7 @@ export const caseStudies: CaseStudy[] = [
         { value: '82.5 → 98.1%', label: 'explanations that held up, before and after adaptation (800 cases)' },
         { value: '133 / 8', label: 'cases that improved / regressed' },
       ],
-      related: [{ label: 'LLM risk management in orbital capacity', note: 'First author. Abstract accepted, AIAA SciTech 2027.' }],
+      related: [{ label: 'LLM risk management in orbital capacity', note: 'First author. Accepted at AIAA SciTech 2027, proceedings pending.' }],
     },
     title: 'Verifiable AI explanations',
     short: 'I tested whether an AI’s explanation of a simulation follows the evidence, without looking inside the model.',
@@ -504,7 +504,7 @@ export const publications: Pub[] = [
     title: 'LLM Risk Management in Orbital Capacity and Space Sustainability',
     venue: 'AIAA SciTech Forum 2027',
     year: '2027',
-    status: 'Abstract accepted · manuscript in preparation',
+    status: 'Accepted · proceedings pending',
     href: 'https://www.researchgate.net/publication/418786599_LLM_Risk_Management_in_Orbital_Capacity_and_Space_Sustainability',
     linkLabel: 'ResearchGate',
     kind: 'abstract',
@@ -599,7 +599,7 @@ export const toolkit: { domain: string; items: string[] }[] = [
 export type Talk = { when: string; event: string; what: string; where?: string; kind: 'talk' | 'poster' | 'service' | 'upcoming'; href?: string; linkLabel?: string };
 
 export const talks: Talk[] = [
-  { when: 'Jan 2027', event: 'AIAA SciTech Forum', what: 'LLM risk management in orbital capacity (abstract accepted)', kind: 'upcoming', href: 'https://www.researchgate.net/publication/418786599_LLM_Risk_Management_in_Orbital_Capacity_and_Space_Sustainability', linkLabel: 'Paper on ResearchGate' },
+  { when: 'Jan 2027', event: 'AIAA SciTech Forum', what: 'LLM risk management in orbital capacity (proceedings pending)', kind: 'upcoming', href: 'https://www.researchgate.net/publication/418786599_LLM_Risk_Management_in_Orbital_Capacity_and_Space_Sustainability', linkLabel: 'Paper on ResearchGate' },
   { when: 'Fall 2026', event: 'Embry-Riddle AI Day', what: 'Poster: “Meowthful: An Evidence-Grounded AI Assistant for Space Sustainability”', where: 'Daytona Beach, FL', kind: 'poster', href: '/posters/Barr_Meowthful_AI_Day_2026.pdf', linkLabel: 'Poster (PDF)' },
   { when: '2026', event: 'von Braun Space Exploration Symposium', what: 'Poster: “Verifiable AI Explanations for Orbital Capacity and Space Sustainability Analysis” (Macauley Award finalist)', kind: 'poster' },
   { when: 'Sep 2026', event: 'AMOS Conference', what: 'Talk in the AI for SDA Applications session: Catalyst’s Code World Model assistant', where: 'Maui, HI', kind: 'talk' },
