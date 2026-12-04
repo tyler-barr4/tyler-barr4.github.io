@@ -4,12 +4,19 @@
 import Figure from '../charts/Figure.astro';
 import Bars from '../charts/Bars.astro';
 import Dumbbell from '../charts/Dumbbell.astro';
+import Stacked from '../charts/Stacked.astro';
 import PhaseSchematic from '../PhaseSchematic.astro';
 interface Props { slug: string }
 const { slug } = Astro.props;
 const conds = ['Business as usual', 'High PMD', 'Passivation', 'Integrated', 'No launch'];
 const pop = [90059, 83623, 46345, 40011, 40550];
 const fmt = (n: number) => n.toLocaleString('en-US');
+const commons = [
+  { label: 'Sustainable, efficient', value: 367, color: 'c1' as const },
+  { label: 'Sustainable, under-using', value: 43, color: 'c3' as const },
+  { label: 'Line-riding', value: 305, color: 'c2' as const },
+  { label: 'Collapsed', value: 365, color: 'c0' as const },
+];
 const sections = [
   { label: 'Orbital / collision', a: 69, b: 99 },
   { label: 'Evidence / provenance', a: 73, b: 98 },
@@ -37,6 +44,16 @@ const sections = [
     table={{ head: ['Topic', 'Reference', 'Adapted'], rows: sections.map((s) => [s.label, s.a, s.b]) }}
   >
     <Dumbbell rows={sections} min={60} max={100} aLabel="Reference model" bLabel="Adapted model" />
+  </Figure>
+)}
+{slug === 'orbital-commons' && (
+  <Figure
+    title="How 1,080 games ended"
+    source="9 model configurations, 3 decisions, 4 conditions, 10 seeds. Barr & Wu, AIAA SciTech 2027"
+    table={{ head: ['Outcome', 'Games'], rows: commons.map((s) => [s.label, s.value]) }}
+  >
+    <Stacked total={1080} segs={commons} />
+    <p class="mt-3 text-xs leading-relaxed text-ink-2">Line-riding groups kept the band open for 25 years, but their final-year policy closes it during a 50-year hold.</p>
   </Figure>
 )}
 {slug === 'adaptive-rendezvous' && (

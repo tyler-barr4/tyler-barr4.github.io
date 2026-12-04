@@ -6,10 +6,10 @@ import type { Topology, GeometryCollection } from 'topojson-specification';
 import land110 from 'world-atlas/land-110m.json';
 
 // focus: how much each highlight is on in this shot (0..1). Interpolated along with the camera.
-type Focus = { labels: number; shell: number; transfer: number; rpo: number; far: number };
+type Focus = { labels: number; shell: number; band: number; transfer: number; rpo: number; far: number };
 type Shot = { target: THREE.Vector3; dir: THREE.Vector3; dist: number; fov: number; focus: Focus };
 // far: the labels on Earth, the Moon and the comet in the last shot, seen from Mars
-const F = (f: Partial<Focus> = {}): Focus => ({ labels: 0, shell: 0, transfer: 0, rpo: 0, far: 0, ...f });
+const F = (f: Partial<Focus> = {}): Focus => ({ labels: 0, shell: 0, band: 0, transfer: 0, rpo: 0, far: 0, ...f });
 
 const SUN = new THREE.Vector3(1, 0.28, 0.55).normalize();
 // Orientation of the Milky Way band on the sky, and the direction of its bright core.
@@ -66,6 +66,10 @@ function shots(aspect: number): Record<string, Shot> {
     shell: narrow
       ? shot(v(0.3, -0.3, 0.3), v(2.4, 0.9, 2.2), 50, F({ shell: 1 }))
       : shot(v(0.0, 0.05, 0.0), v(2.6, 1.6, 3.9), 36, F({ shell: 1 })),
+    // the shared 740-860 km band from high above the pole, so it reads as one ring that every operator flies through
+    commons: narrow
+      ? shot(v(0.2, -0.5, 0.1), v(-1.3, 4.4, 2.1), 50, F({ band: 1 }))
+      : shot(v(0.0, 0.0, 0.0), v(-1.5, 4.6, 2.6), 38, F({ band: 1 })),
     // close-ups are framed like a photo from orbit: horizon level, Earth along the bottom
     rpo: shot(local(-0.003, -0.013, 0), local(0.006, -0.026, narrow ? -0.072 : -0.05), narrow ? 55 : 42, F({ rpo: 1 })),
     transfer: shot(XFER_MID.clone().multiplyScalar(0.96), XFER_MID.clone().addScaledVector(up, narrow ? 2.2 : 1.55).addScaledVector(R_HAT, 0.5), narrow ? 52 : 42, F({ transfer: 1 })),
@@ -292,10 +296,10 @@ function makeDebris(count: number) {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPx: { value: 1 }, uSun: { value: SUN }, uFade: { value: 1 }, uShell: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uPx: { value: 1 }, uSun: { value: SUN }, uFade: { value: 1 }, uShell: { value: 0 }, uBand: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute vec4 aOrbit; attribute float aKind;
-      uniform float uTime; uniform float uPx; uniform vec3 uSun; uniform float uShell;
+      uniform float uTime; uniform float uPx; uniform vec3 uSun; uniform float uShell; uniform float uBand;
       varying vec3 vCol; varying float vLit;
       void main(){
         float r = aOrbit.x, inc = aOrbit.y, raan = aOrbit.z, ph = aOrbit.w;
@@ -315,8 +319,11 @@ function makeDebris(count: number) {
         float alt = (r - 1.0) * 6371.0;
         float inShell = step(500.0, alt) * step(alt, 600.0);
         vCol = mix(vCol, mix(vCol * 0.22, vec3(1.0,0.48,0.16) * 1.8, inShell), uShell);
+        // chapter 3: light up the shared 740-860 km band the AI operators fly in
+        float inBand = step(740.0, alt) * step(alt, 860.0);
+        vCol = mix(vCol, mix(vCol * 0.22, vec3(0.30,0.92,0.80) * 1.8, inBand), uBand);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        float size = (aKind < 0.5 ? 1.7 : 2.4) * (1.0 + 0.8 * inShell * uShell) * uPx * (4.2 / -mv.z);
+        float size = (aKind < 0.5 ? 1.7 : 2.4) * (1.0 + 0.8 * inShell * uShell + 0.8 * inBand * uBand) * uPx * (4.2 / -mv.z);
         gl_PointSize = clamp(size, 1.0, 5.0 * uPx);
         gl_Position = projectionMatrix * mv;
       }`,
@@ -755,6 +762,7 @@ export function initScene(canvas: HTMLCanvasElement, sections: HTMLElement[], la
   const anchors: Record<string, THREE.Vector3> = {
     debris: new THREE.Vector3(-0.35, 1.3, 0.35),
     xai: new THREE.Vector3(0.95, 0.15, 0.85),
+    commons: new THREE.Vector3(-1.0, -0.2, 0.45).normalize().multiplyScalar(1 + 800 / RE_KM),
     rpo: RPO_POS.clone(),
     transfer: XFER_MID.clone(),
     moon: MOON_POS.clone().add(new THREE.Vector3(0, 0.4, 0)),
@@ -870,6 +878,7 @@ export function initScene(canvas: HTMLCanvasElement, sections: HTMLElement[], la
     // fade debris when we are right next to the spacecraft so the close-up stays readable
     debris.mat.uniforms.uFade.value = THREE.MathUtils.clamp((dist - 0.04) / 0.5, 0.25, 1);
     debris.mat.uniforms.uShell.value = cur.focus.shell;
+    debris.mat.uniforms.uBand.value = cur.focus.band;
     const xf = cur.focus.transfer;
     // the transfer tubes are drawn at planet scale; hide them in the spacecraft close-ups
     const xv = 1 - cur.focus.rpo;

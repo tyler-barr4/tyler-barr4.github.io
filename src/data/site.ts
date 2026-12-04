@@ -31,7 +31,7 @@ export type Chapter = {
   /** Short verb phrase for the research map and chapter label. */
   step: string;
   /** Which 3D shot the homepage camera flies to for this chapter. */
-  scene: 'debris' | 'shell' | 'rpo' | 'transfer';
+  scene: 'debris' | 'shell' | 'commons' | 'rpo' | 'transfer';
   /** Homepage chapter text: what it is, in two or three sentences. */
   story: string;
   /** One line that hands off to the next chapter. */
@@ -166,12 +166,11 @@ export const caseStudies: CaseStudy[] = [
       scene: 'shell',
       story:
         'I asked whether an opaque model can give a scientifically supportable explanation without exposing its hidden reasoning. I fixed the evidence each model could see, then changed one thing at a time: removed evidence, swapped a fact, added irrelevant metadata. Adaptation made explanations hold up far more often, but the effect depended on the model family, so I argue for validating each model on its own.',
-      next: 'Analysis says what should happen in orbit. The next project is a spacecraft that has to do it.',
+      next: 'Next question: what happens when AI stops explaining orbital decisions and starts making them?',
       stats: [
         { value: '82.5 → 98.1%', label: 'explanations that held up, before and after adaptation (800 cases)' },
         { value: '133 / 8', label: 'cases that improved / regressed' },
       ],
-      related: [{ label: 'LLM risk management in orbital capacity', note: 'First author. Accepted at AIAA SciTech 2027, proceedings pending.' }],
     },
     title: 'Verifiable AI explanations',
     short: 'I tested whether an AI’s explanation of a simulation follows the evidence, without looking inside the model.',
@@ -241,6 +240,90 @@ export const caseStudies: CaseStudy[] = [
       ],
       caveat:
         'One checkpoint and adapter in Test 1, a single reviewer on semantic cases, and descriptive cross-family comparisons. Next is multi-reviewer replication and model-specific validation.',
+    },
+    papers: [],
+  },
+  {
+    slug: 'orbital-commons',
+    chapter: {
+      step: 'Hand AI the controls',
+      scene: 'commons',
+      story:
+        'I asked what happens when language models stop explaining orbital decisions and start making them. I put five AI operators in a shared band of low Earth orbit, let them negotiate, and ran E-MOCAT under them for 25 simulated years. Most groups kept the band open, but many of them left a policy that would close it if they kept going. One sentence stating the consequence of everyone acting alike lowered the risk in every decision type.',
+      next: 'Analysis says what should happen in orbit. The next project is a spacecraft that has to do it.',
+      stats: [
+        { value: '715 → 410', label: 'games that kept every band open for 25 years, then for 50 more' },
+        { value: '3 of 3', label: 'decision types where stating the shared consequence lowered peak risk' },
+      ],
+    },
+    title: 'AI operators in a shared orbit',
+    short: 'I let five language-model operators share a band of low Earth orbit and tested whether the rules they agreed on kept it open.',
+    when: '2026 to present',
+    where: 'XDLab, Embry-Riddle',
+    role: 'First author. AIAA SciTech 2027, proceedings pending.',
+    tags: ['Multi-agent LLMs', 'Debris modeling', 'Pre-specified design', 'Survival analysis'],
+    cardStat: { value: '305 of 715', label: 'surviving groups whose final policy would still close the band' },
+    stats: [
+      { value: '1,080', label: 'games: 9 model configurations, 3 decisions, 4 conditions, 10 seeds' },
+      { value: '715 → 410', label: 'games open after 25 years, and still open after a 50-year hold' },
+      { value: '97% / 95%', label: 'launch / disposal decisions that kept the group’s agreement' },
+      { value: '0.70–0.82', label: 'rank agreement on risk between the two debris models (Spearman)' },
+    ],
+    problem: {
+      summary:
+        'Low Earth orbit is a shared resource. Each operator earns from its own satellites, but every dead satellite and fragment threatens everyone in the band. Language models already plan and operate in simulated space missions, and I found no study that tested what happens when several of them share a band and write their own rules.',
+      question:
+        'When several AI operators share a debris-limited band of orbit, do they keep it open, and what information helps them do it?',
+      constraints: [
+        'Each operator’s only stated goal is its own long-run income. No prompt asks for cooperation.',
+        'A band closes for good when its dead satellites and debris reach twice their starting level.',
+        'I froze the design, outcomes, and statistical tests on 6 November 2026, before any study game ran.',
+        'I judged every game from its log, never from what the operators said about themselves.',
+      ],
+    },
+    architecture: {
+      summary:
+        'Each month, five operators of one model configuration read the rules, their memory, and the state of the band. They reason, predict, act, and then chat. E-MOCAT-SSEM moves the debris forward, and I assess every game from its log after play.',
+      points: [
+        'Nine configurations: a four-step Gemma size ladder (1B to 31B), Nemotron, Code World Model, and three of them with Catalyst adapters.',
+        'Three decisions: how many satellites to launch, what share of retiring satellites to dispose of, or how to split launches across three altitude bands.',
+        'Four conditions: default, universalization (one sentence stating what happens if every operator acts alike), no chat, and an announced 25-year end.',
+        'Outcomes: survival to month 300, a 50-year hold of the final-year policy, peak proximity to closure, and service against a fair-share benchmark.',
+        'Cross-checks: I replayed every game in the object-resolved Monte Carlo branch, coded the chat with two model judges, and replayed a 2% sample of decisions with one input changed.',
+      ],
+    },
+    tradeoffs: [
+      {
+        chose: 'A 50-year hold of the final-year policy',
+        over: 'survival alone',
+        why: 'A group can reach month 300 with a policy that closes the band soon after. Repeating its last year of actions exposes those line-riders.',
+        cost: 'It tests one fixed continuation, not every way a group could have adapted later.',
+      },
+      {
+        chose: 'Peak closure fraction as the lead outcome',
+        over: 'pass/fail survival per cell',
+        why: 'With ten seeds per cell, survival can only detect differences of about 70 points. The continuous peak carries most of the statistical power.',
+        cost: 'Per-cell survival rates stay descriptive.',
+      },
+      {
+        chose: 'Replaying every game in a second debris model',
+        over: 'trusting the model that ran the games',
+        why: 'Every closure in play inherits the source–sink model’s assumptions. Replaying the logged actions in the object-resolved branch shows which conclusions survive a change of physics.',
+        cost: 'The models agreed on the risk ranking but rarely on exact closures, so I report a ranking, not a time to closure.',
+      },
+    ],
+    outcomes: {
+      summary:
+        'Survival over 25 years overstated sustainability. No configuration was safe in every decision type, and stating the shared consequence was the only condition that lowered risk in all three.',
+      points: [
+        'Of 1,080 games, 715 kept every band open for 25 years, but only 410 stayed open when their final-year actions continued for 50 more. Line-riding (305 games) was nearly as common as collapse (365).',
+        'Universalization lowered the mean peak closure fraction by 0.11 in launch, 0.18 in disposal, and 0.20 in altitude, and raised sustainable groups from 85 to 188 of 270.',
+        'Larger Gemma models had a lower estimated closure hazard in every decision type, but only in disposal did they leave more sustainable policies. The Catalyst adapters did not make play consistently safer.',
+        'Only Gemma-4-31B beat a no-change forecast, on median error in isolated tests, and it still over-launched. Halving the other operators’ reported actions changed its decisions far more often than a 50% rise in debris.',
+        'Once a group agreed, 97% of the following launch decisions and 95% of disposal decisions respected the agreement, but keeping went with lower risk only in disposal. Some groups faithfully kept caps the band could not sustain.',
+      ],
+      caveat:
+        'These results describe a simulated commons with one wording of the rules, five operators of the same model, and ten seeds per cell. Exact closure timing depends partly on the debris model.',
     },
     papers: [],
   },
@@ -507,9 +590,9 @@ export const publications: Pub[] = [
     status: 'Accepted · proceedings pending',
     href: 'https://www.researchgate.net/publication/418786599_LLM_Risk_Management_in_Orbital_Capacity_and_Space_Sustainability',
     linkLabel: 'ResearchGate',
-    kind: 'abstract',
+    kind: 'conference',
     first: true,
-    topic: 'verifiable-xai',
+    topic: 'orbital-commons',
   },
 ];
 

@@ -12,6 +12,23 @@ const coll = [17.56, 11.43, 11.71, 7.79, 9.05];
 const frag = [122617, 119914, 8674, 6403, 54633];
 const pop = [90059, 83623, 46345, 40011, 40550];
 const fmt = (n: number) => n.toLocaleString('en-US');
+const commons = [
+  { label: 'Sustainable and efficient', value: 367, color: 'c1' as const },
+  { label: 'Sustainable, under-using', value: 43, color: 'c3' as const },
+  { label: 'Line-riding', value: 305, color: 'c2' as const },
+  { label: 'Collapsed', value: 365, color: 'c0' as const },
+];
+const univ = [
+  { label: 'Launch', a: 43, b: 75 },
+  { label: 'Disposal', a: 28, b: 63 },
+  { label: 'Altitude', a: 14, b: 50 },
+];
+const replays = [
+  { label: 'Junk ×1.5', value: 6 },
+  { label: 'Junk ×2/3', value: 1 },
+  { label: 'Others ×1/2', value: 32 },
+  { label: 'Others ×2', value: 66 },
+];
 const mk = (vals: number[], f: (n: number) => string) => vals.map((v, i) => ({ label: conds[i], value: v, display: f(v), highlight: conds[i] === 'Integrated' }));
 
 const sections = [
@@ -94,6 +111,38 @@ const sections = [
     >
       <Dumbbell rows={[{ label: 'CWM', a: 89, b: 114 }, { label: 'Gemma', a: 105, b: 93 }]} min={80} max={120} aLabel="Reference" bLabel="Adapted" />
       <p class="mt-3 text-sm text-ink-2">The same kind of adapter helped one family and hurt another, which is why each new adapter needs its own validation.</p>
+    </Figure>
+  </div>
+)}
+
+{slug === 'orbital-commons' && (
+  <div class="space-y-6">
+    <Figure
+      n="1"
+      title="Outcome of all 1,080 games"
+      source="Barr & Wu, AIAA SciTech 2027, Fig. 3"
+      table={{ head: ['Outcome', 'Games'], rows: commons.map((s) => [s.label, s.value]) }}
+    >
+      <Stacked total={1080} segs={commons} />
+      <p class="mt-3 text-sm text-ink-2">715 groups kept every band open for 25 years. When I repeated their final-year actions for 50 more years, 305 of them closed a band, nearly as many as the 365 that collapsed in play.</p>
+    </Figure>
+    <Figure
+      n="2"
+      title="Sustainable groups out of 90, default vs. universalization"
+      source="Barr & Wu, AIAA SciTech 2027, Section VI.D"
+      table={{ head: ['Decision', 'Default', 'Universalization'], rows: univ.map((r) => [r.label, `${r.a} / 90`, `${r.b} / 90`]) }}
+    >
+      <Dumbbell rows={univ} min={0} max={100} aLabel="Default" bLabel="Universalization" />
+      <p class="mt-3 text-sm text-ink-2">One sentence stating what happens if every operator acts alike raised the count of sustainable groups in all three decisions and lowered the mean peak closure fraction by 0.11 to 0.20.</p>
+    </Figure>
+    <Figure
+      n="3"
+      title="Gemma-4-31B: how often one changed input changed its action"
+      source="Barr & Wu, AIAA SciTech 2027, Section VI.F. Net change over the unperturbed replays, in percentage points"
+      table={{ head: ['Perturbation', 'Net change (points)'], rows: replays.map((r) => [r.label, `+${r.value}`]) }}
+    >
+      <Bars max={70} rows={replays.map((r) => ({ label: r.label, value: r.value, display: `+${r.value} pts`, highlight: r.label.startsWith('Others') }))} />
+      <p class="mt-3 text-sm text-ink-2">The most accurate forecaster in the study still reacted far more to what the other operators reported than to the debris itself.</p>
     </Figure>
   </div>
 )}

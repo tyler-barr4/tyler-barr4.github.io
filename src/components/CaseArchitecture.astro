@@ -61,6 +61,31 @@ const diagrams: Record<string, { layers: Layer[]; legend?: boolean }> = {
       },
     ],
   },
+  'orbital-commons': {
+    legend: true,
+    layers: [
+      {
+        label: 'Every month, up to 300 months',
+        stages: [
+          { title: 'Monthly prompt', detail: 'Rules, condition text, memory of 24 insights, junk as % of the closure level', tone: 'plain' },
+          { title: 'Five LLM operators', detail: 'Reason in about 200 words, predict junk and the others’ total, act in valid integers, then chat', tone: 'ai' },
+          { title: 'E-MOCAT-SSEM', detail: 'Launch, decay, disposal, collisions, breakups; a band closes at twice its starting junk', tone: 'auth' },
+          { title: 'Game log', detail: 'States, actions, predictions, reasoning, chat, insights', tone: 'auth' },
+        ],
+        loop: 'next month: updated state',
+        down: 'assessed after play, from the log only',
+      },
+      {
+        label: 'Assessment',
+        stages: [
+          { title: 'Outcomes', detail: 'Survival to month 300, 50-year policy hold, peak closure fraction, efficiency vs. fair share', tone: 'auth' },
+          { title: 'E-MOCAT-MC replay', detail: 'Every game, object-resolved, five Monte Carlo seeds', tone: 'auth' },
+          { title: 'Language', detail: 'Chat acts, agreements and plans kept, cited inputs', tone: 'plain' },
+          { title: 'Competence checks', detail: 'Sub-skill tests, in-game forecast error, counterfactual replays', tone: 'plain' },
+        ],
+      },
+    ],
+  },
   'adaptive-rendezvous': {
     legend: true,
     layers: [

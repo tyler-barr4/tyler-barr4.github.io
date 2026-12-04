@@ -14,6 +14,7 @@ const pubTopic = (slug?: string) => caseStudies.findIndex((c) => c.slug === slug
 const pins = [
   { anchor: 'debris', href: '#catalyst-emocat', text: 'Debris environment', sub: '19,085 objects' },
   { anchor: 'xai', href: '#verifiable-xai', text: 'Orbital capacity', sub: '500–600 km shell' },
+  { anchor: 'commons', href: '#orbital-commons', text: 'Shared band', sub: '740–860 km' },
   { anchor: 'rpo', href: '#adaptive-rendezvous', text: 'Rendezvous', sub: '450 km' },
   { anchor: 'transfer', href: '#multiphase-trajectory-optimization', text: 'Transfer arcs', sub: 'three phases' },
   { anchor: 'moon', href: '#talks', text: 'Moon', sub: 'talks & honors' },
@@ -100,12 +101,12 @@ const edu = flightLog.filter((e) => e.kind === 'education');
         <h2 id="h-research" class="display mt-2 text-4xl sm:text-5xl">Autonomy that answers to physics</h2>
         <p class="mt-5 text-lg leading-relaxed text-ink-2">
           My projects follow one thread: how far autonomy can extend a physically grounded system before it stops earning
-          trust. I modeled the debris environment and tested whether an AI could explain those results without outrunning the
-          evidence. Then I moved to the spacecraft itself: closing on a noncooperative target, and planning the path that gets
-          it there.
+          trust. I modeled the debris environment, tested whether an AI could explain those results without outrunning the
+          evidence, and then let AI operators share a band of orbit to see whether they keep it open. Then I moved to the
+          spacecraft itself: closing on a noncooperative target, and planning the path that gets it there.
         </p>
       </div>
-      <ol class="research-map mt-10 grid gap-3 md:grid-cols-4" aria-label="The four projects, in order">
+      <ol class="research-map mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-5" aria-label={`The ${caseStudies.length} projects, in order`}>
         {caseStudies.map((c, i) => (
           <li class="relative">
             <a href={`#${c.slug}`} class="map-node group block h-full rounded-xl border border-line-2 bg-deep/85 p-4 no-underline backdrop-blur hover:border-accent">
@@ -124,7 +125,7 @@ const edu = flightLog.filter((e) => e.kind === 'education');
     <article id={c.slug} data-scene={c.chapter.scene} class:list={['chapter snap-sec sec-pad relative', `chapter-${c.chapter.scene}`]} aria-labelledby={`h-${c.slug}`}>
       <div class="chapter-grid wrap">
         <div class="chapter-card panel-soft" data-occlude>
-          <p class="kicker">{String(i + 1).padStart(2, '0')} of 04 · {c.chapter.step}</p>
+          <p class="kicker">{String(i + 1).padStart(2, '0')} of {String(caseStudies.length).padStart(2, '0')} · {c.chapter.step}</p>
           <h2 id={`h-${c.slug}`} class="chapter-title display mt-2">{c.title}</h2>
           <p class="mt-1 text-sm text-muted">{c.where} · {c.when}</p>
           <p class="chapter-story mt-3 text-ink-2">{c.chapter.story}</p>
@@ -411,7 +412,7 @@ const edu = flightLog.filter((e) => e.kind === 'education');
     .talk-list :global(.chip) { padding-block: 0; }
   }
   .map-arrow { display: none; }
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .map-arrow {
       display: block; position: absolute; top: 50%; right: -0.75rem; width: 0.75rem; height: 1px;
       background: var(--color-accent); opacity: 0.7;
