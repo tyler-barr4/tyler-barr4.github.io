@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { url } from '../lib/url';
+import { person, googleSiteVerification } from '../data/site';
 
 interface Props {
   title: string;
@@ -15,6 +16,20 @@ interface Props {
 const { title, description, path = '/', starfield = false, noindex = false } = Astro.props;
 const canonical = new URL(url(path), Astro.site).href;
 const ogImage = new URL(url('/og.jpg'), Astro.site).href;
+const home = new URL(url('/'), Astro.site).href;
+// Structured data so search engines connect the name "Tyler Barr" to this site and his profiles.
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  url: home,
+  image: new URL(url('/images/tyler-720.jpg'), Astro.site).href,
+  jobTitle: 'Aerospace engineering researcher',
+  description: 'Aerospace engineering student researching spacecraft guidance and control, rendezvous autonomy, orbital debris simulation, and verifiable AI.',
+  affiliation: { '@type': 'CollegeOrUniversity', name: person.school },
+  knowsAbout: ['Spacecraft guidance, navigation, and control', 'Rendezvous and proximity operations', 'Trajectory optimization', 'Orbital debris', 'Verifiable AI'],
+  sameAs: [person.links.github, person.links.linkedin, person.links.researchgate],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -27,12 +42,16 @@ const ogImage = new URL(url('/og.jpg'), Astro.site).href;
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#07061a" />
     <meta name="author" content="Tyler Barr" />
-    <meta property="og:type" content="website" />
+    {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+    <link rel="sitemap" href={url('/sitemap.xml')} />
+    <meta property="og:type" content={path === '/' ? 'profile' : 'website'} />
+    <meta property="og:site_name" content="Tyler Barr" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    {path === '/' && !noindex && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
     <slot name="head" />
   </head>
   <body class:list={[starfield && 'starfield']}>

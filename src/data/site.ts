@@ -22,6 +22,9 @@ export const person = {
     'Senior at Embry-Riddle (B.S. 2027), researcher at XDLab, GNC intern at Turion Space in summer 2026, and an A-10C crew chief in the Idaho Air National Guard since 2021. I am applying to Ph.D. programs to work on autonomous spacecraft and exploration systems.',
 };
 
+// Google Search Console ownership token (the content="" value of its HTML-tag method). Empty = no tag.
+export const googleSiteVerification = 'uTv1jMq8GFhgxfVfrDJkKyv0gQuoUiEsgL7PB9Gm4PA';
+
 export type Stat = { value: string; label: string };
 export type TradeOff = { chose: string; over: string; why: string; cost: string };
 // Posters and other non-paper outputs shown with a project. Papers come from `publications` by topic.
